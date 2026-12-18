@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Jurnal - SMAIT Mentari Ilmu</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b192c; background-image: linear-gradient(to right, rgba(11, 25, 44, 0.85), rgba(26, 54, 93, 0.75)), url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2000&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; display: flex; justify-content: center; padding: 20px 10px; margin: 0; min-height: 100vh; color: #333; }
+.container { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.4); width: 100%; max-width: 500px; border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); overflow: hidden; display: none; flex-direction: column; }
+.container.active { display: flex; }
+.header-bg { background: linear-gradient(135deg, #10b981 0%, #047857 100%); padding: 20px; color: white; position: relative; }
+.greeting-text { font-size: 14px; opacity: 0.9; margin-bottom: 5px; font-weight: 600;}
+.student-name { font-size: 20px; font-weight: bold; margin: 0; }
+.student-class { font-size: 13px; opacity: 0.8; }
+.btn-logout { position: absolute; top: 20px; right: 20px; background-color: #ef4444; color: white; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+.tab-container { display: flex; background: rgba(255, 255, 255, 0.5); border-bottom: 2px solid rgba(0,0,0,0.05); }
+.tab-btn { flex: 1; padding: 12px 4px; background: none; border: none; font-size: 12.5px; font-weight: bold; color: #777; cursor: pointer; transition: 0.3s; line-height: 1.2; }
+.tab-btn.active { color: #047857; border-bottom: 3px solid #047857; }
+
+.content-section { padding: 25px; display: none; }
+.content-section.active { display: block; }
+.section-title { font-weight: 700; color: #047857; margin: 20px 0 10px 0; padding-bottom: 8px; border-bottom: 2px solid #10b981; font-size: 15px; text-transform: uppercase; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 700; color: #2c3e50; }
+.form-control { width: 100%; padding: 10px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; background-color: rgba(255, 255, 255, 0.9); box-sizing: border-box; font-family: inherit; margin-bottom:5px; }
+.flex-row { display: flex; gap: 10px; width: 100%; }
+
+.check-item { display: flex; align-items: center; padding: 10px 12px; border: 1px solid rgba(0,0,0,0.08); border-radius: 8px; margin-bottom: 8px; background-color: rgba(255, 255, 255, 0.6); }
+.check-item input[type="checkbox"] { width: 18px; height: 18px; margin-right: 12px; accent-color: #047857; cursor: pointer; flex-shrink: 0; }
+.check-item label { font-size: 13.5px; cursor: pointer; width: 100%; font-weight: 500; line-height: 1.4; }
+.btn-submit { background: linear-gradient(135deg, #10b981 0%, #047857 100%); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+.btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.refleksi-note { font-size: 12.5px; color: #4b5563; background: #ecfdf5; border-left: 4px solid #10b981; padding: 10px 12px; border-radius: 6px; margin-bottom: 15px; line-height: 1.5; }
+.refleksi-card { border: 1px solid rgba(0,0,0,0.08); border-radius: 10px; margin-bottom: 12px; background: #fff; overflow: hidden; }
+.refleksi-header { background: #f0fdf4; padding: 10px 14px; font-weight: 700; font-size: 13.5px; color: #047857; border-bottom: 1px solid #d1fae5; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.refleksi-body { padding: 10px 12px 4px 12px; display: none; }
+.refleksi-body.open { display: block; }
+.refleksi-progress { font-size: 12px; color: #065f46; font-weight: 600; background: #d1fae5; padding: 2px 8px; border-radius: 12px; }
+
+.history-card { border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; margin-bottom: 20px; background-color: rgba(255, 255, 255, 0.9); overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: left; }
+.history-date { text-align: center; font-weight: bold; color: white; padding: 10px; background: linear-gradient(135deg, #047857 0%, #065f46 100%); font-size:14px; }
+.history-data { padding: 15px; font-size: 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.history-catatan { padding: 15px; font-size: 12px; background: rgba(0,0,0,0.03); border-top: 1px dashed rgba(0,0,0,0.1); white-space: pre-wrap; line-height: 1.5;}
+
+.ref-summary { padding: 12px 15px; background: #ecfdf5; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #d1fae5; font-size: 13px; font-weight: bold; color: #065f46; }
+.ref-detail-list { padding: 12px 15px; font-size: 12.5px; }
+.ref-detail-item { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f3f4f6; }
+.ref-detail-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.ref-kat-title { font-weight: 700; color: #047857; display: flex; justify-content: space-between; margin-bottom: 3px; }
+.ref-kat-points { padding-left: 14px; color: #4b5563; line-height: 1.4; }
+
+.msg-box { padding: 15px; border-top: 2px solid #10b981; background: #ecfdf5; font-size: 13px; }
+.msg-title { font-weight: bold; color: #047857; margin-bottom: 5px; }
+.msg-input { width: 100%; border: 1px solid #10b981; border-radius: 6px; padding: 8px; font-family: inherit; margin-bottom: 5px; box-sizing: border-box; }
+.btn-msg { background: #047857; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
+
+.action-buttons { display: flex; border-top: 1px solid rgba(0,0,0,0.05); }
+.btn-action { flex: 1; padding: 12px; border: none; font-weight: bold; cursor: pointer; font-size: 13px; transition: 0.3s; }
+.btn-edit { background-color: #f59e0b; color: white; }
+.btn-edit:hover { background-color: #d97706; }
+.btn-edit:disabled { background-color: #d1d5db; color: #6b7280; cursor: not-allowed; }
+.btn-periksa { background-color: #047857; color: white; }
+.btn-periksa:hover { background-color: #065f46; }
+.btn-hapus { background-color: #ef4444; color: white; }
+.btn-hapus:hover { background-color: #dc2626; }
+
+#customModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 10000; display: none; justify-content: center; align-items: center; }
+.modal-content { background: white; padding: 25px; border-radius: 16px; max-width: 350px; width: 90%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.modal-msg { font-size: 15px; margin-bottom: 20px; color: #333; font-weight: 500;}
+.modal-btn { padding: 10px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 0 5px; }
+.btn-ok { background: #10b981; color: white; }
+.btn-cancel { background: #e5e7eb; color: #4b5563; }
+</style>
+</head>
+<body>
+<div id="customModal">
+  <div class="modal-content">
+    <div id="modalMsg" class="modal-msg">Pesan...</div>
+    <div>
+      <button id="modalCancel" class="modal-btn btn-cancel" onclick="closeModal()">Batal</button>
+      <button id="modalOk" class="modal-btn btn-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN LOGIN -->
+<div id="loginPage" class="container active" style="max-width: 400px; margin-top: 10vh;">
+  <div style="padding: 40px 30px; text-align: center;">
+    <h2 style="color: #047857; margin-bottom: 5px; font-size: 24px;">My Jurnal</h2>
+    <p style="font-size: 14px; color: #666; margin-bottom: 20px;">SMAIT Mentari Ilmu Karawang</p>
+    <input type="text" id="npsn" class="form-control" placeholder="Nomor Induk Siswa (NIS)">
+    <input type="password" id="pin" class="form-control" placeholder="PIN Rahasia (Anak / Orang Tua)">
+    <button onclick="login()" id="btnLogin" class="btn-submit">MASUK KE JURNAL</button>
+  </div>
+</div>
+
+<!-- HALAMAN APLIKASI -->
+<div id="appPage" class="container">
+  <div class="header-bg">
+    <button onclick="logout()" class="btn-logout">Keluar</button>
+    <div id="greetingText" class="greeting-text">Selamat Datang</div>
+    <h2 id="displayName" class="student-name">Nama Siswa</h2>
+    <p id="displayRoleInfo" class="student-class">Kelas / Role</p>
+  </div>
+
+  <!-- TAB MENU -->
+  <div class="tab-container" id="tabNav">
+    <button onclick="switchTab('form')" id="tabForm" class="tab-btn">Isi<br>Jurnal</button>
+    <button onclick="switchTab('refleksi')" id="tabRefleksi" class="tab-btn">Isi<br>Refleksi</button>
+    <button onclick="switchTab('history'); loadHistory();" id="tabHistory" class="tab-btn">Riwayat<br>Jurnal</button>
+    <button onclick="switchTab('historyRefleksi'); loadHistoryRefleksi();" id="tabHistoryRefleksi" class="tab-btn">Riwayat<br>Refleksi</button>
+  </div>
+
+  <!-- FORM JURNAL -->
+  <div id="formView" class="content-section">
+    <input type="date" id="tanggal" class="form-control" style="font-weight:bold;" required>
+    <div class="section-title">Daily Worship (Ceklis)</div>
+    <div id="checkContainer"></div>
+    
+    <div class="section-title">Journal Reflections (Isian)</div>
+    <div class="form-group"><label>1. Waking Up Early</label><input type="time" id="wakeUpTime" class="form-control"></div>
+    <div class="form-group"><label>2. Physical Exercise</label><div class="flex-row"><input type="text" id="exerciseType" class="form-control" placeholder="Jenis olahraga..." style="flex:2;"><input type="number" id="exerciseDuration" class="form-control" placeholder="Menit" style="flex:1;"></div></div>
+    <div class="form-group"><label>3. Healthy Eating</label><input type="text" id="foodConsumed" class="form-control" placeholder="Makanan hari ini..."></div>
+    <div class="form-group"><label>4. Sociality Approach</label><input type="text" id="socialActivity" class="form-control" placeholder="Aktivitas sosial..."></div>
+    <div class="form-group"><label>5. Early Sleep</label><input type="time" id="sleepTime" class="form-control"></div>
+    <div class="form-group"><label>6. Literacy</label><input type="text" id="bookTitle" class="form-control" placeholder="Judul Buku..."><textarea id="bookSummary" class="form-control" placeholder="Ringkasan atau hikmah..." style="min-height:50px;"></textarea></div>
+    <div class="form-group"><label>7. Priority Tasks</label><textarea id="priorityTasks" class="form-control" placeholder="Catatan tugas..." style="min-height:50px;"></textarea></div>
+    <div class="form-group"><label>8. Vocabulary</label><textarea id="vocabulary" class="form-control" placeholder="Kosakata baru..." style="min-height:50px;"></textarea></div>
+    <button onclick="saveData()" id="btnSimpan" class="btn-submit">SIMPAN JURNAL</button>
+  </div>
+
+  <!-- FORM REFLEKSI -->
+  <div id="refleksiView" class="content-section">
+    <input type="date" id="tanggalRefleksi" class="form-control" style="font-weight:bold;" required>
+    <div class="section-title" style="margin-top:10px;">Checklist Pembiasaan</div>
+    <div class="refleksi-note">
+      Centang setelah kamu berusaha melakukan kebiasaan berikut. Checklist adalah alat refleksi, bukan penilaian mutlak atas kepribadian.
+    </div>
+    <div id="refleksiContainer"></div>
+    <button onclick="saveRefleksi()" id="btnSimpanRefleksi" class="btn-submit">SIMPAN REFLEKSI</button>
+  </div>
+
+  <!-- RIWAYAT JURNAL -->
+  <div id="historyView" class="content-section">
+    <div class="section-title" style="margin-top:0;">Riwayat Jurnal Harian</div>
+    <div id="historyList" style="text-align: center; color: #666;">Memuat riwayat...</div>
+  </div>
+
+  <!-- RIWAYAT REFLEKSI -->
+  <div id="historyRefleksiView" class="content-section">
+    <div class="section-title" style="margin-top:0;">Riwayat Refleksi Pembiasaan</div>
+    <div id="historyRefleksiList" style="text-align: center; color: #666;">Memuat riwayat refleksi...</div>
+  </div>
+</div>
+
+<script>
+// GANTI URL DI BAWAH DENGAN WEB APP URL GOOGLE APPS SCRIPT KAMU
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxDxUGFlJnHLU_IDlzBZ_fizVJ11LbHIrnlkxIjZRH-vXPI3jIvNJG1ocL5H-TL4IuD/exec";
+let rawHistoryData = [];
+let rawRefleksiData = [];
+let currentConfirmCallback = null;
+
+function cAlert(msg) {
+  document.getElementById('modalMsg').innerText = msg;
+  document.getElementById('modalCancel').style.display = 'none';
+  document.getElementById('modalOk').onclick = closeModal;
+  document.getElementById('customModal').style.display = 'flex';
+}
+function cConfirm(msg, callback) {
+  document.getElementById('modalMsg').innerText = msg;
+  document.getElementById('modalCancel').style.display = 'inline-block';
+  currentConfirmCallback = callback;
+  document.getElementById('modalOk').onclick = () => { closeModal(); if(currentConfirmCallback) currentConfirmCallback(); };
+  document.getElementById('customModal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('customModal').style.display = 'none'; }
+
+function formatTanggal(tglStr) {
+  if (!tglStr) return '-';
+  const parts = String(tglStr).substring(0, 10).split('-');
+  return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : tglStr;
+}
+
+const ceklisItems = [
+  { id: 'tahajud', label: 'Sholat Tahajud' }, { id: 'fardhu', label: 'Sholat Fardhu' },
+  { id: 'dhuha', label: 'Sholat Dhuha' }, { id: 'almatsurat', label: 'Dzikir Al-Matsurat' },
+  { id: 'puasa', label: 'Puasa/Shaum' }, { id: 'sedekah', label: 'Sedekah Subuh' },
+  { id: 'bantuOrtu', label: 'Bantu Orang Tua' }, { id: 'qulKhairan', label: 'Berkata Baik' },
+  { id: 'dzikirHaid', label: 'Dzikir (Haid)' }, { id: 'tilawah', label: 'Tilawah Qur\'an' },
+  { id: 'aurat', label: 'Menutup Aurat' }
+];
+
+document.getElementById('checkContainer').innerHTML = ceklisItems.map(item => `
+  <div class="check-item"><input type="checkbox" id="${item.id}"><label for="${item.id}">${item.label}</label></div>
+`).join('');
+document.getElementById('tanggal').valueAsDate = new Date();
+document.getElementById('tanggalRefleksi').valueAsDate = new Date();
+
+// DATA 20 KATEGORI REFLEKSI (60 POIN)
+const refleksiData = [
+  { judul: "1. Adab Beribadah", items: ["Saya menjaga salat dan berusaha tepat waktu.", "Saya berdoa dan bersyukur dalam keseharian.", "Saya menjaga adab ketika beribadah."] },
+  { judul: "2. Adab kepada Guru", items: ["Saya menyapa guru dengan santun.", "Saya mendengarkan ketika guru berbicara.", "Saya meminta izin atau permisi dengan baik."] },
+  { judul: "3. Adab Berinteraksi & Menjaga Batasan", items: ["Saya menjaga tutur kata saat berinteraksi.", "Saya menjaga pandangan dan batasan.", "Komunikasi saya memiliki tujuan yang baik."] },
+  { judul: "4. Adab di Kelas / Saat Belajar", items: ["Saya mengikuti pembelajaran dengan tertib.", "Saya menghargai guru dan teman.", "Saya menjaga fasilitas dan kebersihan kelas."] },
+  { judul: "5. Adab di Masjid", items: ["Saya menjaga suara di masjid.", "Saya menjaga kebersihan dan kerapian masjid.", "Saya menghormati orang yang beribadah."] },
+  { judul: "6. Adab kepada Orang Tua", items: ["Saya menjawab orang tua dengan santun.", "Saya membantu orang tua sesuai kemampuan.", "Saya berusaha menaati perintah dalam kebaikan."] },
+  { judul: "7. Adab kepada Orang yang Lebih Tua", items: ["Saya menyapa orang yang lebih tua dengan santun.", "Saya menawarkan bantuan saat diperlukan.", "Saya menjaga sikap ketika berbicara."] },
+  { judul: "8. Kebiasaan Kata Ajaib (Sopan Santun)", items: ["Saya menggunakan kata maaf saat bersalah.", "Saya mengatakan tolong dan terima kasih.", "Saya mengucapkan permisi pada waktu yang tepat."] },
+  { judul: "9. Adab Makan dan Minum", items: ["Saya membaca basmalah dan menggunakan tangan kanan.", "Saya makan dengan tertib dan tidak berlebihan.", "Saya menjaga kebersihan setelah makan."] },
+  { judul: "10. Adab Bermedia Sosial / Berpesan", items: ["Saya membalas pesan dengan santun dan wajar.", "Saya tidak mengejek atau mempermalukan orang di grup.", "Saya berpikir sebelum mengirim pesan atau stiker."] },
+  { judul: "11. Adab Berpakaian & Kerapian Diri", items: ["Saya memakai seragam sesuai aturan.", "Pakaian saya bersih, rapi, dan sopan.", "Saya menjaga kerapian diri."] },
+  { judul: "12. Adab Berlalu Lintas", items: ["Saya mematuhi aturan lalu lintas.", "Saya mengutamakan keselamatan diri dan orang lain.", "Saya tidak berkendara sebelum memenuhi syarat hukum."] },
+  { judul: "13. Adab Pergaulan", items: ["Saya menghormati teman tanpa membedakan gender.", "Saya menjaga pandangan dan tutur kata.", "Saya menjaga batasan pergaulan."] },
+  { judul: "14. Adab Bertamu & Menerima Tamu", items: ["Saya meminta izin sebelum masuk.", "Saya menghormati privasi tuan rumah.", "Saya menyambut tamu dengan ramah."] },
+  { judul: "15. Adab Berbicara & Mendengarkan", items: ["Saya berkata jujur dan santun.", "Saya tidak menggunjing atau menghina.", "Saya mendengarkan orang lain dengan baik."] },
+  { judul: "16. Adab Privasi & Barang Orang Lain", items: ["Saya meminta izin sebelum menggunakan barang.", "Saya menghormati ruang pribadi orang lain.", "Saya tidak menyebarkan informasi pribadi."] },
+  { judul: "17. Adab Menjaga Lingkungan", items: ["Saya membuang sampah pada tempatnya.", "Saya menjaga fasilitas dan tanaman.", "Saya menghemat air dan listrik."] },
+  { judul: "18. Adab Batuk, Bersin & Kebersihan", items: ["Saya menutup mulut ketika batuk atau bersin.", "Saya menerapkan adab bersin.", "Saya menjaga kebersihan diri."] },
+  { judul: "19. Adab di Tempat Umum / Mengantre", items: ["Saya mengantre dengan tertib.", "Saya tidak menghalangi atau mendorong orang lain.", "Saya menjaga fasilitas umum."] },
+  { judul: "20. Keteladanan Akhlak (Jujur & Amanah)", items: ["Saya berusaha jujur dan amanah.", "Saya menepati janji.", "Saya meneladani kasih sayang dan kerendahan hati Rasulullah."] }
+];
+
+function renderRefleksi(checksArray = []) {
+  let flatIdx = 0;
+  document.getElementById('refleksiContainer').innerHTML = refleksiData.map((kat, kIdx) => {
+    const startIdx = flatIdx;
+    const itemsHtml = kat.items.map((teks, iIdx) => {
+      const idx = flatIdx++;
+      const isChecked = Number(checksArray[idx]) === 1;
+      return `
+        <div class="check-item">
+          <input type="checkbox" id="ref_${idx}" ${isChecked ? 'checked' : ''} onchange="updateProg(${kIdx}, ${startIdx}, ${kat.items.length})">
+          <label for="ref_${idx}">${teks}</label>
+        </div>
+      `;
+    }).join('');
+    const doneCount = kat.items.filter((_, iIdx) => Number(checksArray[startIdx + iIdx]) === 1).length;
+    return `
+      <div class="refleksi-card">
+        <div class="refleksi-header" onclick="toggleRefleksi(${kIdx})">
+          <span>${kat.judul}</span>
+          <span class="refleksi-progress" id="prog_${kIdx}">${doneCount}/${kat.items.length}</span>
+        </div>
+        <div class="refleksi-body ${kIdx === 0 ? 'open' : ''}" id="rbody_${kIdx}">
+          ${itemsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleRefleksi(kIdx) {
+  document.getElementById(`rbody_${kIdx}`).classList.toggle('open');
+}
+
+function updateProg(kIdx, startIdx, length) {
+  let done = 0;
+  for (let i = 0; i < length; i++) {
+    if (document.getElementById(`ref_${startIdx + i}`).checked) done++;
+  }
+  document.getElementById(`prog_${kIdx}`).innerText = `${done}/${length}`;
+}
+
+renderRefleksi();
+
+// LOGIN (MURNI DARI SPREADSHEET)
+async function login() {
+  localStorage.removeItem('user'); 
+  const npsn = document.getElementById('npsn').value.trim();
+  const pin = document.getElementById('pin').value.trim();
+  const btn = document.getElementById('btnLogin');
+  if(!npsn || !pin) return cAlert("Harap isi NPSN dan PIN!");
+
+  btn.innerText = "MEMERIKSA...";
+  btn.disabled = true;
+  try {
+    const res = await fetch(SCRIPT_URL, { 
+      method: 'POST', 
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+      body: JSON.stringify({ route: 'login', npsn, pin }) 
+    }).then(r => r.json());
+    
+    if (res.status === 'success') {
+      localStorage.setItem('user', JSON.stringify({ npsn, nama: res.nama, kelas: res.kelas, role: res.role }));
+      showApp();
+    } else {
+      cAlert(res.message);
+    }
+  } catch (err) { 
+    cAlert("Gagal terhubung ke server."); 
+  } finally {
+    btn.innerText = "MASUK KE JURNAL";
+    btn.disabled = false;
+  }
+}
+
+function showApp() {
+  const user = JSON.parse(localStorage.getItem('user'));
+  if (!user) return;
+  
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('appPage').classList.add('active');
+  document.getElementById('displayName').innerText = user.nama;
+  
+  let roleText = user.role === 'anak' ? 'Akun Siswa' : 'Akses Orang Tua';
+  document.getElementById('displayRoleInfo').innerText = `Kelas: ${user.kelas} | ${roleText}`;
+
+  if (user.role === 'anak') {
+    document.getElementById('tabForm').style.display = 'block';
+    document.getElementById('tabRefleksi').style.display = 'block';
+    switchTab('form');
+  } else {
+    document.getElementById('tabForm').style.display = 'none'; 
+    document.getElementById('tabRefleksi').style.display = 'none';
+    switchTab('history'); 
+    loadHistory();
+  }
+}
+
+function logout() {
+  localStorage.removeItem('user');
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+}
+
+function switchTab(tab) {
+  document.getElementById('formView').classList.toggle('active', tab === 'form');
+  document.getElementById('refleksiView').classList.toggle('active', tab === 'refleksi');
+  document.getElementById('historyView').classList.toggle('active', tab === 'history');
+  document.getElementById('historyRefleksiView').classList.toggle('active', tab === 'historyRefleksi');
+  
+  document.getElementById('tabForm').className = tab === 'form' ? 'tab-btn active' : 'tab-btn';
+  document.getElementById('tabRefleksi').className = tab === 'refleksi' ? 'tab-btn active' : 'tab-btn';
+  document.getElementById('tabHistory').className = tab === 'history' ? 'tab-btn active' : 'tab-btn';
+  document.getElementById('tabHistoryRefleksi').className = tab === 'historyRefleksi' ? 'tab-btn active' : 'tab-btn';
+}
+
+// SIMPAN JURNAL
+async function saveData() {
+  const btn = document.getElementById('btnSimpan');
+  btn.innerText = "MENYIMPAN..."; 
+  btn.disabled = true;
+  const user = JSON.parse(localStorage.getItem('user'));
+  
+  const payload = { 
+    route: 'save', npsn: user.npsn, nama: user.nama, kelas: user.kelas,
+    tanggal: document.getElementById('tanggal').value, wakeUpTime: document.getElementById('wakeUpTime').value,
+    exerciseType: document.getElementById('exerciseType').value, exerciseDuration: document.getElementById('exerciseDuration').value,
+    foodConsumed: document.getElementById('foodConsumed').value, socialActivity: document.getElementById('socialActivity').value,
+    sleepTime: document.getElementById('sleepTime').value, bookTitle: document.getElementById('bookTitle').value,
+    bookSummary: document.getElementById('bookSummary').value, priorityTasks: document.getElementById('priorityTasks').value,
+    vocabulary: document.getElementById('vocabulary').value
+  };
+  ceklisItems.forEach(item => { payload[item.id] = document.getElementById(item.id).checked ? 1 : 0; });
+
+  try {
+    await fetch(SCRIPT_URL, { method: 'POST', headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    cAlert('Jurnal berhasil disimpan / diperbarui!');
+    ceklisItems.forEach(item => document.getElementById(item.id).checked = false);
+    ['wakeUpTime','exerciseType','exerciseDuration','foodConsumed','socialActivity','sleepTime','bookTitle','bookSummary','priorityTasks','vocabulary'].forEach(id => document.getElementById(id).value = '');
+  } catch (err) { cAlert("Gagal menyimpan data."); } 
+  finally { btn.innerText = "SIMPAN JURNAL"; btn.disabled = false; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+
+// SIMPAN REFLEKSI (FORMAT 1 ATAU 0 KE SPREADSHEET)
+async function saveRefleksi() {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const tanggal = document.getElementById('tanggalRefleksi').value;
+  if (!tanggal) return cAlert('Harap pilih tanggal refleksi!');
+
+  const checksArray = [];
+  let totalChecked = 0;
+  for (let i = 0; i < 60; i++) {
+    const val = document.getElementById(`ref_${i}`).checked ? 1 : 0;
+    checksArray.push(val);
+    if (val === 1) totalChecked++;
+  }
+
+  const btn = document.getElementById('btnSimpanRefleksi');
+  btn.innerText = "MENYIMPAN...";
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        route: 'save_refleksi',
+        tanggal,
+        npsn: user.npsn,
+        nama: user.nama,
+        kelas: user.kelas,
+        checksArray
+      })
+    }).then(r => r.json());
+
+    if (res.status === 'success') {
+      cAlert(`Refleksi tanggal ${formatTanggal(tanggal)} berhasil disimpan! (${totalChecked}/60 poin)`);
+    } else {
+      cAlert(res.message || 'Gagal menyimpan refleksi.');
+    }
+  } catch (err) {
+    cAlert("Gagal terhubung ke server.");
+  } finally {
+    btn.innerText = "SIMPAN REFLEKSI";
+    btn.disabled = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// AMBIL RIWAYAT JURNAL
+async function loadHistory() {
+  document.getElementById('historyList').innerHTML = 'Mengambil data dari server...';
+  const user = JSON.parse(localStorage.getItem('user'));
+  try {
+    const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ route: 'history', npsn: user.npsn, role: user.role }) }).then(r => r.json());
+    if (res.status === 'success') {
+      rawHistoryData = res.data;
+      renderHistory(rawHistoryData); 
+    } else { document.getElementById('historyList').innerHTML = res.message || 'Data kosong.'; }
+  } catch (err) { document.getElementById('historyList').innerHTML = 'Gagal memuat riwayat.'; }
+}
+
+function renderHistory(dataRender) {
+  if(dataRender.length === 0) { document.getElementById('historyList').innerHTML = 'Tidak ada data ditemukan.'; return; }
+  const user = JSON.parse(localStorage.getItem('user'));
+  
+  document.getElementById('historyList').innerHTML = dataRender.map((h, index) => {
+    let formattedDate = formatTanggal(h.tanggal);
+
+    // Tampilkan pesan orang tua jika sudah ada (muncul di akun anak maupun ortu)
+    let kotakPesan = h.pesanOrtu ? `<div class="msg-box" style="margin-top:0;"><strong>👨‍👩‍👧 Pesan Orang Tua:</strong> ${h.pesanOrtu}</div>` : '';
+    
+    // Kotak input pesan ORANG TUA hanya muncul jika role == 'ortu' dan pesanOrtu masih kosong
+    let formPesan = '';
+    if (user.role === 'ortu' && (!h.pesanOrtu || h.pesanOrtu.trim() === '')) {
+      formPesan = `
+        <div class="msg-box">
+          <div class="msg-title">Beri Pesan Orang Tua:</div>
+          <textarea id="msgOrtu-${index}" class="msg-input" placeholder="Tulis pesan/nasihat untuk anak..."></textarea>
+          <button class="btn-msg" onclick="kirimPesan('${h.tanggal}', '${h.npsn}', ${index})">Kirim Pesan</button>
+        </div>`;
+    }
+
+    let tombolAksiSiswa = user.role === 'anak' ? `
+      <div class="action-buttons">
+        <button class="btn-action btn-edit" id="btnEdit-${index}" onclick="aksiEdit('${h.tanggal}')">Edit Data</button>
+        <button class="btn-action btn-periksa" onclick="aksiPeriksa('btnEdit-${index}')">Periksa</button>
+      </div>` : '';
+
+    return `
+      <div class="history-card">
+        <div class="history-date">📅 ${formattedDate} - ${h.nama} (${h.kelas})</div>
+        <div class="history-data">
+          ${h.ceklist.map((cek, idx) => `<div>${ceklisItems[idx].label}: <span style="font-weight:bold; color: ${cek==1?'#10b981':'#ef4444'}">${cek==1?'✅':'❌'}</span></div>`).join('')}
+        </div>
+        <div class="history-catatan">
+          <strong>📝 Detail Jurnal:</strong><br>
+          Bangun: ${h.isian.wakeUpTime} | Tidur: ${h.isian.sleepTime}<br>
+          Olahraga: ${h.isian.exerciseType} (${h.isian.exerciseDuration} mnt)<br>
+          Sosial: ${h.isian.socialActivity} | Makanan: ${h.isian.foodConsumed}<br>
+          Buku: ${h.isian.bookTitle} - "${h.isian.bookSummary}"<br>
+          Tugas: ${h.isian.priorityTasks}<br>
+          <strong>Vocabulary:</strong> ${h.isian.vocabulary}
+        </div>
+        ${kotakPesan}
+        ${formPesan}
+        ${tombolAksiSiswa}
+      </div>
+    `;
+  }).join('');
+}
+
+// AMBIL RIWAYAT REFLEKSI
+async function loadHistoryRefleksi() {
+  const listEl = document.getElementById('historyRefleksiList');
+  listEl.innerHTML = 'Mengambil riwayat refleksi dari server...';
+  const user = JSON.parse(localStorage.getItem('user'));
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ route: 'history_refleksi', npsn: user.npsn, role: user.role })
+    }).then(r => r.json());
+
+    if (res.status === 'success') {
+      rawRefleksiData = res.data || [];
+      renderHistoryRefleksi(rawRefleksiData);
+    } else {
+      listEl.innerHTML = res.message || 'Data kosong.';
+    }
+  } catch (err) {
+    listEl.innerHTML = 'Gagal memuat riwayat refleksi.';
+  }
+}
+
+function renderHistoryRefleksi(data) {
+  const listEl = document.getElementById('historyRefleksiList');
+  const user = JSON.parse(localStorage.getItem('user'));
+
+  if (data.length === 0) {
+    listEl.innerHTML = '<div style="padding:20px; color:#666;">Belum ada riwayat refleksi di Spreadsheet.</div>';
+    return;
+  }
+
+  listEl.innerHTML = data.map(h => {
+    const arr = h.checksArray || [];
+    const persen = Math.round((h.totalChecked / 60) * 100);
+    let flatIdx = 0;
+
+    const detailHtml = refleksiData.map(kat => {
+      const doneItems = [];
+      kat.items.forEach(teks => {
+        if (Number(arr[flatIdx]) === 1) doneItems.push(teks);
+        flatIdx++;
+      });
+      if (doneItems.length === 0) return '';
+      return `
+        <div class="ref-detail-item">
+          <div class="ref-kat-title">
+            <span>${kat.judul}</span>
+            <span>${doneItems.length}/${kat.items.length}</span>
+          </div>
+          <div class="ref-kat-points">
+            ${doneItems.map(t => `• ${t}`).join('<br>')}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const tombolAksi = user.role === 'anak' ? `
+      <div class="action-buttons">
+        <button class="btn-action btn-edit" onclick="editRefleksi('${h.tanggal}')">Edit Data</button>
+        <button class="btn-action btn-hapus" onclick="hapusRefleksi('${h.tanggal}')">Hapus</button>
+      </div>` : '';
+
+    return `
+      <div class="history-card">
+        <div class="history-date">📅 ${formatTanggal(h.tanggal)} - ${h.nama} (${h.kelas})</div>
+        <div class="ref-summary">
+          <span>Capaian Refleksi</span>
+          <span>${h.totalChecked}/60 poin (${persen}%)</span>
+        </div>
+        <div class="ref-detail-list">
+          ${detailHtml || '<div style="color:#888; font-style:italic;">Belum ada poin yang dicentang pada tanggal ini.</div>'}
+        </div>
+        ${tombolAksi}
+      </div>
+    `;
+  }).join('');
+}
+
+function editRefleksi(tanggal) {
+  const h = rawRefleksiData.find(item => String(item.tanggal).substring(0, 10) === String(tanggal).substring(0, 10));
+  if (!h) return;
+  document.getElementById('tanggalRefleksi').value = String(h.tanggal).substring(0, 10);
+  renderRefleksi(h.checksArray || []);
+  switchTab('refleksi');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function hapusRefleksi(tanggal) {
+  cConfirm(`Hapus riwayat refleksi tanggal ${formatTanggal(tanggal)} dari Spreadsheet?`, async () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ route: 'delete_refleksi', tanggal, npsn: user.npsn })
+      }).then(r => r.json());
+      if (res.status === 'success') {
+        cAlert('Riwayat refleksi berhasil dihapus.');
+        loadHistoryRefleksi();
+      } else {
+        cAlert(res.message || 'Gagal menghapus data.');
+      }
+    } catch (err) {
+      cAlert('Gagal terhubung ke server.');
+    }
+  });
+}
+
+function aksiEdit(tanggalData) {
+  cConfirm("Muat data tanggal ini ke form untuk diedit?", () => {
+    const h = rawHistoryData.find(item => item.tanggal.substring(0, 10) === tanggalData.substring(0, 10));
+    if(!h) return;
+
+    h.ceklist.forEach((val, idx) => { document.getElementById(ceklisItems[idx].id).checked = (val == 1); });
+    document.getElementById('tanggal').value = h.tanggal ? h.tanggal.substring(0, 10) : '';
+    
+    let wakeVal = h.isian.wakeUpTime;
+    if (wakeVal && wakeVal !== '-') {
+      if (wakeVal.includes('T') || wakeVal.includes('1899')) {
+        let d = new Date(wakeVal);
+        if (!isNaN(d.getTime())) wakeVal = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      }
+      document.getElementById('wakeUpTime').value = wakeVal.substring(0, 5);
+    } else document.getElementById('wakeUpTime').value = '';
+
+    document.getElementById('exerciseType').value = h.isian.exerciseType !== '-' ? h.isian.exerciseType : '';
+    document.getElementById('exerciseDuration').value = h.isian.exerciseDuration !== '0' ? h.isian.exerciseDuration : '';
+    document.getElementById('foodConsumed').value = h.isian.foodConsumed !== '-' ? h.isian.foodConsumed : '';
+    document.getElementById('socialActivity').value = h.isian.socialActivity !== '-' ? h.isian.socialActivity : '';
+    
+    let sleepVal = h.isian.sleepTime;
+    if (sleepVal && sleepVal !== '-') {
+      if (sleepVal.includes('T') || sleepVal.includes('1899')) {
+        let d = new Date(sleepVal);
+        if (!isNaN(d.getTime())) sleepVal = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      }
+      document.getElementById('sleepTime').value = sleepVal.substring(0, 5);
+    } else document.getElementById('sleepTime').value = '';
+
+    document.getElementById('bookTitle').value = h.isian.bookTitle !== '-' ? h.isian.bookTitle : '';
+    document.getElementById('bookSummary').value = h.isian.bookSummary !== '-' ? h.isian.bookSummary : '';
+    document.getElementById('priorityTasks').value = h.isian.priorityTasks !== '-' ? h.isian.priorityTasks : '';
+    document.getElementById('vocabulary').value = h.isian.vocabulary !== '-' ? h.isian.vocabulary : '';
+    
+    switchTab('form');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function aksiPeriksa(btnEditId) {
+  cConfirm("Yakin memverifikasi jurnal ini? Data akan dikunci permanen.", () => {
+    const btnEdit = document.getElementById(btnEditId);
+    if(btnEdit) { btnEdit.disabled = true; btnEdit.innerHTML = "Terkunci"; }
+  });
+}
+
+async function kirimPesan(tanggal, npsnSiswa, index) {
+  let inputEl = document.getElementById(`msgOrtu-${index}`);
+  if (!inputEl) return;
+  let isiPesan = inputEl.value.trim();
+  if(!isiPesan) return cAlert("Pesan tidak boleh kosong!");
+  
+  cConfirm("Yakin mengirim pesan ini?", async () => {
+    try {
+      await fetch(SCRIPT_URL, { 
+        method: 'POST', 
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, 
+        body: JSON.stringify({ route: 'save_pesan', id_jurnal: tanggal, npsn: npsnSiswa, pesan: isiPesan }) 
+      });
+      cAlert('Pesan berhasil dikirim!');
+      loadHistory(); 
+    } catch (err) { cAlert("Gagal mengirim pesan."); }
+  });
+}
+
+if(localStorage.getItem('user')) { showApp(); }
+</script>
+</body>
+</html>
